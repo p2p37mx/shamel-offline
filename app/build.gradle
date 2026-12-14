@@ -1,0 +1,11 @@
+plugins{id 'com.android.application'}
+android{
+ namespace 'com.ali.shamel'
+ compileSdk 34
+ defaultConfig{applicationId 'com.ali.shamel';minSdk 29;targetSdk 34
+  versionCode Integer.parseInt(System.getenv('RUN_NUM')?:'1');versionName 'v'+(System.getenv('RUN_NUM')?:'1')}
+ signingConfigs{r{storeFile file('shamel.jks');storePassword 'shamel123';keyAlias 'shamel';keyPassword 'shamel123'}}
+ buildTypes{release{signingConfig signingConfigs.r;minifyEnabled false}}
+ lint{abortOnError false}
+}
+dependencies{implementation 'androidx.webkit:webkit:1.11.0';implementation 'androidx.core:core:1.13.1'}

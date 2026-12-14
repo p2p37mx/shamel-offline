@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="theme-color" content="#0f172a"><title>الساحة العراقية</title><link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#f1f5f9;--cd:#fff;--tx:#0f172a;--mu:#64748b;--pr:#0f172a;--rd:#dc2626;--gr:#16a34a;--yl:#eab308;--bd:#e2e8f0}
+body.dk{--bg:#0b1220;--cd:#16203a;--tx:#e5e7eb;--mu:#94a3b8;--pr:#1e293b;--bd:#26334f}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:70px}
+header{background:var(--pr);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;flex:1}header button{background:none;border:0;color:#fff;font-size:20px}
+main{padding:14px}.card{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:22px 8px;text-align:center;font-size:16px;font-weight:700}
+.tile small{display:block;color:var(--mu);font-weight:400;margin-top:6px;font-size:12px}.tile.off{opacity:.5}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.big{font-size:26px;font-weight:800}
+.rd{color:var(--rd)}.gr{color:var(--gr)}.mu{color:var(--mu);font-size:12px}
+input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:16px;margin-bottom:8px}
+.b{border:0;border-radius:10px;padding:12px;font-size:16px;font-weight:700;color:#fff;flex:1}.bd{background:var(--rd)}.bg{background:var(--gr)}.bp{background:var(--pr);width:100%}
+.x{background:none;border:0;color:var(--mu);font-size:18px}.fab{position:fixed;bottom:18px;left:18px;background:var(--yl);color:#000;border:0;border-radius:50%;width:56px;height:56px;font-size:30px;box-shadow:0 3px 10px #0004}
+.tx{border-inline-start:4px solid var(--rd)}.tx.t{border-color:var(--gr)}.sw{touch-action:pan-y}.im{width:64px;height:64px;object-fit:cover;border-radius:8px;margin-top:6px}#ov{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:9}#ov img{max-width:96%;max-height:90%}.sm{padding:8px 12px;font-size:14px;flex:none}.cr{text-align:center;color:var(--mu);font-size:13px;margin-top:20px}.cr a{color:var(--yl);text-decoration:none;font-weight:700}
+</style></head><body><header><button id="bk" onclick="history.back()" style="display:none">→</button><h1 id="ti">الساحة العراقية</h1><button onclick="dark()">🌙</button></header><main id="m"></main><button class="fab" id="fab" style="display:none" onclick="addP()">+</button><div id="ov" onclick="this.style.display='none'"><img id="oi"></div><input type="file" id="ph" accept="image/*" style="display:none" onchange="pick(this)"><input type="file" id="fi" accept=".json" style="display:none" onchange="imp(this)">
+<script>
+let updMsg='',D={people:[],dark:0,hide:0},cur={},view='home',pend='',lock=0,sx,sy,sw;const $=s=>document.querySelector(s),m=$('#m');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),fmt=n=>Number(n).toLocaleString('en-US'),td=()=>new Date().toISOString().slice(0,10);
+const rem=f=>f.tx.reduce((a,t)=>a+(t.k=='d'?t.a:-t.a),0),prem=p=>p.f.reduce((a,f)=>a+rem(f),0);
+const idb=()=>new Promise((r,j)=>{const q=indexedDB.open('shamel',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>r(q.result);q.onerror=j});
+async function save(){try{const d=await idb();d.transaction('s','readwrite').objectStore('s').put(D,'D')}catch(e){alert('تعذّر الحفظ')}}
+function mig(){D.people=D.people||[];D.people.forEach(p=>{if(p.tx){p.f=[{n:'عام',ar:0,tx:p.tx}];delete p.tx}p.f=p.f||[]});document.body.classList.toggle('dk',!!D.dark)}
+async function load(){try{const d=await idb(),v=await new Promise(r=>{const q=d.transaction('s').objectStore('s').get('D');q.onsuccess=()=>r(q.result);q.onerror=()=>r()});if(v)D=v;else{const o=JSON.parse(localStorage.getItem('shamel_offline_v1')||'null');if(o)D=o}}catch(e){}mig();navigator.storage&&navigator.storage.persist&&navigator.storage.persist();render()}
+function dark(){D.dark=D.dark?0:1;document.body.classList.toggle('dk',!!D.dark);save()}
+function go(v,c){history.pushState({v,c},'');view=v;cur=c||{};render()}
+history.replaceState(null,'');history.pushState({v:'home'},'');
+onpopstate=e=>{const s=e.state;if(s){view=s.v;cur=s.c||{};render()}else{view='home';render();if(confirm('تطلع من التطبيق؟')){window.Android?Android.exit():history.back()}else history.pushState({v:'home'},'')}};
+const obj=(t,i)=>t=='p'?D.people[i]:D.people[cur.p].f[i];
+const due=()=>{const r=[];D.people.forEach((p,i)=>{if(p.al&&p.al<=td())r.push({n:p.n,p:i});p.f.forEach((f,j)=>{if(f.al&&f.al<=td())r.push({n:p.n+' / '+f.n,p:i,f:j})})});return r};
+function render(){$('#bk').style.display=view=='home'?'none':'';$('#fab').style.display=view=='debts'||view=='p'?'':'none';let h='';
+if(view=='home'){$('#ti').textContent='الساحة العراقية';h=`<div class="grid"><div class="tile" onclick="go('debts')">💰 الديون<small>${D.people.length} حساب</small></div>
+<div class="tile off" onclick="soon()">📦 المخزون<small>قريباً</small></div><div class="tile off" onclick="soon()">📅 الحجوزات<small>قريباً</small></div><div class="tile off" onclick="soon()">📓 دفتر اليوميات<small>قريباً</small></div><div class="tile off" onclick="soon()">🧾 إنشاء قائمة<small>قريباً</small></div><div class="tile" onclick="go('bak')">💾 النسخ الاحتياطي<small>حفظ واسترجاع</small></div><div class="tile" onclick="upd()" style="grid-column:span 2">🔄 تحديث التطبيق<small>${updMsg||(window.Android?'النسخة '+Android.ver():'يشتغل داخل التطبيق')}</small></div></div><div class="cr">تطوير: <a href="https://wa.me/9647703000874">علي حميد</a></div>`}
+else if(view=='debts'){$('#ti').textContent='الديون';const t=D.people.reduce((a,p)=>a+prem(p),0),n=due().length;
+h=(n?`<div class="card row" style="border:2px solid var(--yl)" onclick="go('al')"><b>🔔 عندك ${n} تنبيه</b><span>←</span></div>`:'')+`<div class="card" style="text-align:center"><div class="mu">إجمالي الديون <span onclick="D.hide=!D.hide;save();render()">${D.hide?'🙈':'👁'}</span></div><div class="big rd">${D.hide?'••••••':fmt(t)}</div></div>`+
+(D.people.map((p,i)=>`<div class="card row sw" data-t="p" data-i="${i}" onclick="tap('p',${i})"><b>${esc(p.n)}${p.al?' 🔔':''}</b><span class="big ${prem(p)>0?'rd':'gr'}" style="font-size:20px">${D.hide?'••••':fmt(prem(p))}</span></div>`).join('')||'<p class="mu" style="text-align:center">دوس + حتى تضيف حساب</p>')+'<p class="mu" style="text-align:center">اسحب يمين←يسار = تنبيه · يسار←يمين = حذف</p>'}
+else if(view=='p'){const p=D.people[cur.p];if(!p)return history.back();$('#ti').textContent=p.n;
+const row=(f,j)=>`<div class="card row sw" data-t="f" data-i="${j}" onclick="tap('f',${j})"><b>${esc(f.n)}${f.al?' 🔔':''}</b><span class="big ${rem(f)>0?'rd':'gr'}" style="font-size:20px">${fmt(rem(f))}</span></div>`;
+h=`<div class="card" style="text-align:center;border:2px solid var(--yl)"><div class="mu">المتبقي</div><div class="big ${prem(p)>0?'rd':'gr'}">${fmt(prem(p))}</div></div><div class="row" style="margin-bottom:10px"><button class="b bg sm" onclick="wa()">واتساب</button><button class="b bp sm" onclick="D.people[cur.p].sa=!D.people[cur.p].sa;save();render()">الأرشيف ${p.sa?'▲':'▼'}</button></div>`+
+p.f.map((f,j)=>f.ar?'':row(f,j)).join('')+(p.sa?'<div class="mu">الأرشيف</div>'+p.f.map((f,j)=>f.ar?row(f,j):'').join(''):'')}
+else if(view=='f'){const p=D.people[cur.p],f=p.f[cur.f];if(!f)return history.back();$('#ti').textContent=p.n+' / '+f.n;let b=0;
+const L=f.tx.map((t,i)=>{const pv=b;b+=t.k=='d'?t.a:-t.a;return{t,i,pv,nw:b}}).reverse();
+h=`<div class="card" style="text-align:center;border:2px solid var(--yl)"><div class="mu">المتبقي بهذا السجل</div><div class="big ${b>0?'rd':'gr'}">${fmt(b)}</div></div>
+<div class="card"><input id="a" type="number" inputmode="decimal" placeholder="المبلغ"><input id="l" placeholder="رقم القائمة (اختياري)"><input id="nt" placeholder="ملاحظة (اختياري)"><div class="row" style="margin-bottom:8px"><button class="b bp sm" onclick="$('#ph').click()">📷 صورة</button><span class="mu" id="pm">${pend?'تمت إضافة صورة':''}</span></div><div class="row"><button class="b bd" onclick="addT('d')">+ دين</button><button class="b bg" onclick="addT('t')">− تسديد</button></div></div>`+
+L.map(o=>`<div class="card tx ${o.t.k}"><div class="row"><span class="big ${o.t.k=='d'?'rd':'gr'}" style="font-size:22px" onclick="edT(${o.i})">${o.t.k=='d'?'+':'−'}${fmt(o.t.a)}</span><button class="x" onclick="delT(${o.i})">✕</button></div><div class="mu">السابق: ${fmt(o.pv)} ← الجديد: ${fmt(o.nw)}</div><div class="mu">${o.t.d}${o.t.l?' · قائمة '+esc(o.t.l):''}${o.t.nt?' · '+esc(o.t.nt):''}</div>${o.t.im?`<img class="im" src="${o.t.im}" onclick="zoom(${o.i})">`:''}</div>`).join('')+
+`<button class="x" style="width:100%" onclick="arch()">${f.ar?'إخراج من الأرشيف':'نقل للأرشيف'}</button>`}
+else if(view=='al'){$('#ti').textContent='التنبيهات';h=due().map((o,i)=>`<div class="card row"><b onclick="go('${o.f==null?'p':'f'}',{p:${o.p},f:${o.f==null?0:o.f}})">${esc(o.n)}</b><button class="b bg sm" onclick="clr(${i})">تم</button></div>`).join('')||'<p class="mu" style="text-align:center">ماكو تنبيهات</p>'}
+else if(view=='bak'){$('#ti').textContent='النسخ الاحتياطي';h=`<div class="card"><p>بياناتك (وصورك) محفوظة بذاكرة التلفون فقط. إذا مسحت بيانات التطبيق تروح، فخذ نسخة بين فترة وفترة.</p><button class="b bp" onclick="exp()">⬇ حفظ نسخة احتياطية</button><br><br><button class="b bp" onclick="$('#fi').click()">⬆ استرجاع من نسخة</button></div>`}
+m.innerHTML=h}
+m.addEventListener('touchstart',e=>{sw=e.target.closest('.sw');sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+m.addEventListener('touchend',e=>{if(!sw)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)){lock=Date.now();const t=sw.dataset.t,i=+sw.dataset.i;dx<0?setAl(t,i):delO(t,i)}sw=0});
+function tap(t,i){if(Date.now()-lock<400)return;t=='p'?go('p',{p:i}):go('f',{p:cur.p,f:i})}
+function setAl(t,i){const n=prompt('تنبيه بعد كم يوم؟ (0 = اليوم، فارغ = إلغاء التنبيه)');if(n===null)return;obj(t,i).al=n.trim()===''?'':new Date(Date.now()+(+n||0)*864e5).toISOString().slice(0,10);save();render()}
+function delO(t,i){if(!confirm('تحذف؟ تنحذف بكل عملياتها'))return;t=='p'?D.people.splice(i,1):D.people[cur.p].f.splice(i,1);save();render()}
+function clr(i){const o=due()[i],x=o.f==null?D.people[o.p]:D.people[o.p].f[o.f];x.al='';save();render()}
+function upd(){if(!window.Android)return alert('التحديث يشتغل داخل التطبيق فقط');Android.update()}
+function onUpd(m,p){updMsg=p>=0?m+' '+p+'%':m;if(view=='home')render();if(p==-2)alert(m)}
+function soon(){alert('هذا القسم ينضاف بالخطوة الجاية')}
+function addP(){const n=(prompt('اسم الحساب (المهندس):')||'').trim();if(n){D.people.push({n,f:[]});save();render()}}
+function addF(){const n=(prompt('اسم المجلد/السجل:')||'').trim();if(n){D.people[cur.p].f.push({n,ar:0,tx:[]});save();render()}}
+$('#fab').onclick=()=>view=='debts'?addP():addF();
+function wa(){const p=D.people[cur.p];let n=p.ph||prompt('رقم واتساب المهندس (مثال 0770xxxxxxx):');if(!n)return;p.ph=n;save();n=n.replace(/\D/g,'').replace(/^0/,'964');open('https://wa.me/'+n+'?text='+encodeURIComponent('كشف حساب '+p.n+'\n'+p.f.filter(f=>!f.ar).map(f=>f.n+': '+fmt(rem(f))).join('\n')+'\nالمتبقي: '+fmt(prem(p))))}
+function pick(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);pend=c.toDataURL('image/jpeg',.65);$('#pm').textContent='تمت إضافة صورة'};im.src=r.result};r.readAsDataURL(f);i.value=''}
+const FT=()=>D.people[cur.p].f[cur.f].tx;
+function addT(k){const a=parseFloat($('#a').value);if(!(a>0))return alert('اكتب المبلغ');FT().push({k,a,l:$('#l').value.trim(),nt:$('#nt').value.trim(),d:td(),im:pend});pend='';save();render()}
+function edT(i){const t=FT()[i],a=parseFloat(prompt('تعديل المبلغ:',t.a));if(a>0){t.a=a;save();render()}}
+function delT(i){if(confirm('تحذف هاي العملية؟')){FT().splice(i,1);save();render()}}
+function zoom(i){$('#oi').src=FT()[i].im;$('#ov').style.display='flex'}
+function arch(){const f=D.people[cur.p].f[cur.f];f.ar=f.ar?0:1;save();history.back()}
+function exp(){if(window.Android){const n='shamel-backup-'+td()+'.json';alert(Android.saveBackup(JSON.stringify(D),n)?'انحفظت النسخة بـ Documents/iQ37Html/shamel':'فشل الحفظ');return}const u=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='shamel-backup-'+td()+'.json';a.click()}
+function imp(f){const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.people)throw 0;if(confirm('يستبدل البيانات الحالية بالنسخة؟')){D=x;mig();save();alert('تم الاسترجاع');history.back()}}catch(e){alert('الملف مو نسخة صحيحة')}};r.readAsText(f.files[0])}
+load();
+</script></body></html>
